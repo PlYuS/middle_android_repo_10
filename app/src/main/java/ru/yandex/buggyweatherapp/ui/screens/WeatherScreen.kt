@@ -25,29 +25,28 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ru.yandex.buggyweatherapp.ui.model.WeatherData
+import ru.yandex.buggyweatherapp.ui.state.WeatherUiState
 import ru.yandex.buggyweatherapp.utils.WeatherIconMapper
 import ru.yandex.buggyweatherapp.viewmodel.WeatherViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WeatherScreen(viewModel: WeatherViewModel, modifier: Modifier = Modifier) {
-
-    val context = LocalContext.current
-
-    val weatherData by viewModel.weatherData.observeAsState()
-    val isLoading by viewModel.isLoading.observeAsState(false)
-    val error by viewModel.error.observeAsState()
-    val cityName by viewModel.cityName.observeAsState("")
+fun WeatherScreen(
+    modifier: Modifier = Modifier,
+    viewModel: WeatherViewModel = hiltViewModel(),
+) {
+    val weatherUiState by viewModel.weatherUiState.collectAsStateWithLifecycle()
+    val cityName by viewModel.cityNameState.collectAsStateWithLifecycle()
 
     var searchText by remember { mutableStateOf("") }
 
@@ -64,38 +63,37 @@ fun WeatherScreen(viewModel: WeatherViewModel, modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxWidth(),
             trailingIcon = {
                 IconButton(onClick = {
-
-                    viewModel.searchWeatherByCity(searchText)
+                    viewModel.searchWeatherForCity(searchText)
                 }) {
                     Icon(Icons.Default.Search, contentDescription = "Search")
                 }
             },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = {
-                viewModel.searchWeatherByCity(searchText)
+                viewModel.searchWeatherForCity(searchText)
             })
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-
-        if (isLoading && weatherData == null) {
+        if (weatherUiState is WeatherUiState.Loading) {
             Text("Loading weather data...")
         }
 
-
-        error?.let {
+        if (weatherUiState is WeatherUiState.Error) {
+            val state = weatherUiState as WeatherUiState.Error
             Text(
-                text = it,
+                text = state.message,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(8.dp)
             )
         }
 
-        weatherData?.let { weather ->
+        if (weatherUiState is WeatherUiState.Success) {
+            val state = weatherUiState as WeatherUiState.Success
             WeatherCard(
-                weather = weather,
-                cityName = cityName,
+                weather = state.data,
+                cityName = cityName ?: "",
                 onFavoriteClick = { viewModel.toggleFavorite() },
                 onRefreshClick = { viewModel.fetchCurrentLocationWeather() }
             )

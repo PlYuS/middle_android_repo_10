@@ -1,17 +1,20 @@
 package ru.yandex.buggyweatherapp.viewmodel
 
-import androidx.lifecycle.MutableLiveData
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.yandex.buggyweatherapp.data.model.Location
 import ru.yandex.buggyweatherapp.domain.repository.LocationRepository
 import ru.yandex.buggyweatherapp.domain.repository.WeatherRepository
-import ru.yandex.buggyweatherapp.ui.model.WeatherData
+import ru.yandex.buggyweatherapp.ui.state.WeatherUiState
 import ru.yandex.buggyweatherapp.utils.ImageLoader
 import java.util.Timer
 import java.util.TimerTask
@@ -23,12 +26,14 @@ class WeatherViewModel @Inject constructor(
     private val weatherRepository: WeatherRepository,
 ) : ViewModel() {
 
-    val weatherData = MutableLiveData<WeatherData>()
-    val currentLocation = MutableLiveData<Location>()
-    val isLoading = MutableLiveData<Boolean>()
-    val error = MutableLiveData<String>()
-    val cityName = MutableLiveData<String>()
+    private val _weatherUiState = MutableStateFlow<WeatherUiState>(WeatherUiState.Loading)
+    val weatherUiState = _weatherUiState.asStateFlow()
 
+    private val _locationState = MutableStateFlow<Location?>(null)
+    val locationState = _locationState.asStateFlow()
+
+    private val _cityNameState = MutableStateFlow<String?>(null)
+    val cityNameState = _cityNameState.asStateFlow()
 
     private val coroutineScope = CoroutineScope(Dispatchers.Main + Job())
 
@@ -48,88 +53,90 @@ class WeatherViewModel @Inject constructor(
     }
 
     fun fetchCurrentLocationWeather() {
-        isLoading.value = true
-        error.value = null
+        _weatherUiState.update { WeatherUiState.Loading }
 
         viewModelScope.launch {
             try {
                 locationRepository.getCurrentLocation().fold(
                     onSuccess = { location ->
-                        currentLocation.value = location
+                        _locationState.update { location }
 
                         locationRepository.getCityNameFromLocation(location).fold(
                             onSuccess = { cityName ->
-                                this@WeatherViewModel.cityName.value = cityName
+                                _cityNameState.update { cityName }
                             },
-                            onFailure = {
-
+                            onFailure = { exception ->
+                                Log.e(
+                                    TAG,
+                                    "fetchCurrentLocationWeather: Error getting city name",
+                                    exception
+                                )
                             },
                         )
                         getWeatherForLocation(location)
                     },
-                    onFailure = {
-                        isLoading.value = false
-                        error.value = "Unable to get current location"
+                    onFailure = { exception ->
+                        Log.e(
+                            TAG,
+                            "fetchCurrentLocationWeather: Error getting current location",
+                            exception
+                        )
+                        _weatherUiState.update { WeatherUiState.Error(exception.message ?: "") }
                     }
                 )
             } catch (e: Exception) {
-
+                Log.e(TAG, "fetchCurrentLocationWeather: Error getting current location weather", e)
+                _weatherUiState.update { WeatherUiState.Error(e.message ?: "") }
             }
         }
-
     }
 
-    fun getWeatherForLocation(location: Location) {
-        isLoading.value = true
-        error.value = null
+    private fun getWeatherForLocation(location: Location) {
+        _weatherUiState.update { WeatherUiState.Loading }
 
         viewModelScope.launch {
             try {
                 weatherRepository.getWeatherData(location).fold(
                     onSuccess = { data ->
-                        weatherData.value = data
+                        _weatherUiState.update { WeatherUiState.Success(data) }
                     },
                     onFailure = { exception ->
-                        error.value = exception.localizedMessage
+                        Log.e(TAG, "getWeatherForLocation: Error getting weather for location", exception)
+                        _weatherUiState.update { WeatherUiState.Error(exception.message ?: "") }
                     },
                 )
-
             } catch (e: Exception) {
-                error.value = e.localizedMessage
+                Log.e(TAG, "getWeatherForLocation: Error getting weather for location", e)
+                _weatherUiState.update { WeatherUiState.Error(e.message ?: "") }
             }
-
-            isLoading.value = false
         }
-
     }
 
-    fun searchWeatherByCity(city: String) {
-        if (city.isBlank()) {
-            error.value = "City name cannot be empty"
+    fun searchWeatherForCity(cityName: String) {
+        if (cityName.isBlank()) {
+            _weatherUiState.update { WeatherUiState.Error("City name cannot be empty") }
             return
         }
 
-        isLoading.value = true
-        error.value = null
+        _weatherUiState.update { WeatherUiState.Loading }
 
         viewModelScope.launch {
             try {
-                weatherRepository.getWeatherForCity(city).fold(
+                weatherRepository.getWeatherForCity(cityName).fold(
                     onSuccess = { data ->
-                        weatherData.value = data
-                        cityName.value = data.cityName
-                        currentLocation.value = Location(0.0, 0.0, data.cityName)
+                        _weatherUiState.update { WeatherUiState.Success(data) }
+                        _cityNameState.update { data.cityName }
+                        _locationState.update { Location(0.0, 0.0, data.cityName) }
                     },
                     onFailure = { exception ->
-                        error.value = exception.localizedMessage
+                        Log.e(TAG, "searchWeatherForCity: Error getting weather for the city", exception)
+                        _weatherUiState.update { WeatherUiState.Error(exception.message ?: "") }
                     },
                 )
-
             } catch (e: Exception) {
-                error.value = e.localizedMessage
+                Log.e(TAG, "searchWeatherForCity: Error getting weather for the city", e)
+                _weatherUiState.update { WeatherUiState.Error(e.message ?: "") }
             }
-
-            isLoading.value = false
         }
     }
 
@@ -151,7 +158,7 @@ class WeatherViewModel @Inject constructor(
         refreshTimer = Timer()
         refreshTimer?.scheduleAtFixedRate(object : TimerTask() {
             override fun run() {
-                currentLocation.value?.let { location ->
+                _locationState.value?.let { location ->
                     getWeatherForLocation(location)
                 }
             }
@@ -160,11 +167,14 @@ class WeatherViewModel @Inject constructor(
 
 
     fun toggleFavorite() {
-        weatherData.value?.let {
-            it.isFavorite = !it.isFavorite
+        if (_weatherUiState.value !is WeatherUiState.Success) return
+        val weatherData = (_weatherUiState.value as WeatherUiState.Success).data
 
-            weatherData.value = it
-        }
+        _weatherUiState.update { WeatherUiState.Success(weatherData.copy(isFavorite = !weatherData.isFavorite)) }
+    }
+
+    companion object {
+        private const val TAG = "WeatherViewModel"
     }
 
 }
