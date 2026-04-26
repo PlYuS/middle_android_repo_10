@@ -1,15 +1,15 @@
 <resources>
-    <string name="app_name">Buggy Weather App</string>
-    <string name="search_city">Search city</string>
-    <string name="current_location">Current location</string>
-    <string name="loading">Loading weather data…</string>
-    <string name="refresh">Refresh</string>
-    <string name="temperature">Temperature: %1$s°C</string>
-    <string name="feels_like">Feels like: %1$s°C</string>
-    <string name="humidity">Humidity: %1$s%%</string>
-    <string name="wind">Wind: %1$s m/s</string>
-    <string name="description">Description: %1$s</string>
-    <string name="no_location_permission">Location permission is required to get current weather</string>
-    <string name="location_error">Unable to get current location</string>
-    <string name="network_error">Network error. Please check your connection</string>
+    <string name="app_name">Погода без багов</string>
+    <string name="search_city">Поиск города</string>
+    <string name="current_location">Текущее местоположение</string>
+    <string name="loading">Загрузка погоды…</string>
+    <string name="refresh">Обновить</string>
+    <string name="temperature">Температура: %1$s°C</string>
+    <string name="feels_like">Ощущается как: %1$s°C</string>
+    <string name="humidity">Влажность: %1$s%%</string>
+    <string name="wind">Ветер: %1$s м/сек</string>
+    <string name="description">Описание: %1$s</string>
+    <string name="no_location_permission">Требуется разрешение, чтобы определить текущее местоположение</string>
+    <string name="location_error">Невозможно определить текущее местоположение</string>
+    <string name="network_error">Ошибка сети. Пожалуйста, проверьте ваше соединение</string>
 </resources>
