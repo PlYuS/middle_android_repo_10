@@ -1,6 +1,6 @@
-package ru.yandex.buggyweatherapp.repository
+package ru.yandex.buggyweatherapp.domain.repository
 
-import ru.yandex.buggyweatherapp.model.Location
+import ru.yandex.buggyweatherapp.data.model.Location
 
 interface LocationRepository {
     suspend fun getCurrentLocation(): Result<Location>

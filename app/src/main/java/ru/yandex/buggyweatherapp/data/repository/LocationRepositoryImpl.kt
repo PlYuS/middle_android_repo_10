@@ -1,4 +1,4 @@
-package ru.yandex.buggyweatherapp.repository.impl
+package ru.yandex.buggyweatherapp.data.repository
 
 import android.content.Context
 import android.location.Address
@@ -17,8 +17,8 @@ import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import ru.yandex.buggyweatherapp.model.Location
-import ru.yandex.buggyweatherapp.repository.LocationRepository
+import ru.yandex.buggyweatherapp.data.model.Location
+import ru.yandex.buggyweatherapp.domain.repository.LocationRepository
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton

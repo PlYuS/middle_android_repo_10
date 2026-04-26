@@ -24,11 +24,11 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import ru.yandex.buggyweatherapp.model.WeatherData
+import ru.yandex.buggyweatherapp.data.model.WeatherApiModel
+import ru.yandex.buggyweatherapp.ui.model.WeatherData
 import ru.yandex.buggyweatherapp.utils.ImageLoader
 import ru.yandex.buggyweatherapp.utils.WeatherIconMapper
 
@@ -126,13 +126,13 @@ fun DetailedWeatherCard(weather: WeatherData) {
     
     DisposableEffect(weather.icon) {
         val iconUrl = "https://openweathermap.org/img/wn/${weather.icon}@2x.png"
-        
-        
+
+
         val bitmap = ImageLoader.loadImageSync(iconUrl)
         imageView.setImageBitmap(bitmap)
-        
+
         onDispose {
-            
+
         }
     }
 }

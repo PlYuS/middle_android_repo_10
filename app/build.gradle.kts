@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
 }
@@ -19,6 +20,9 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "BASE_URL", "\"https://api.openweathermap.org/data/2.5/\"")
+        buildConfigField("String", "WEATHER_API_KEY", "\"8fd9a0f2216e2bc16a09102e2af8ab1d\"")
     }
 
     buildTypes {
@@ -50,6 +54,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.runtime.livedata)
+    implementation(libs.kotlinx.serialization.json)
     
     // Compose
     implementation(platform(libs.androidx.compose.bom))
@@ -61,8 +66,10 @@ dependencies {
     
     // Network
     implementation(libs.retrofit)
+    implementation(libs.retrofit.kotlin.serialization)
     implementation(libs.converter.gson)
     implementation(libs.okhttp)
+    implementation(libs.okhttp.logging)
     
     // Coroutines
     implementation(libs.kotlinx.coroutines.android)
@@ -83,7 +90,6 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.hilt.lifecycle.viewmodel.compose)
     implementation(libs.hilt.navigation.compose)
-
     ksp(libs.hilt.compiler)
     
     // Testing
