@@ -22,6 +22,8 @@ class WeatherRepositoryImpl @Inject constructor(
 
     private var cachedWeatherData: WeatherData? = null
 
+    override fun getLastCachedData(): WeatherData? = cachedWeatherData
+
     override suspend fun getWeatherData(location: Location): Result<WeatherData> {
         return withContext(Dispatchers.IO) {
             try {
