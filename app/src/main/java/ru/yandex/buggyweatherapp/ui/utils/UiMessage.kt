@@ -1,4 +1,4 @@
-package ru.yandex.buggyweatherapp.utils
+package ru.yandex.buggyweatherapp.ui.utils
 
 import android.content.Context
 import androidx.annotation.StringRes

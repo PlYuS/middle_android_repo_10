@@ -27,7 +27,7 @@ import ru.yandex.buggyweatherapp.ui.preview.WeatherDataDummy
 import ru.yandex.buggyweatherapp.ui.state.WeatherUiState
 import ru.yandex.buggyweatherapp.ui.theme.BuggyWeatherAppTheme
 import ru.yandex.buggyweatherapp.ui.theme.Size
-import ru.yandex.buggyweatherapp.viewmodel.WeatherViewModel
+import ru.yandex.buggyweatherapp.ui.viewmodel.WeatherViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

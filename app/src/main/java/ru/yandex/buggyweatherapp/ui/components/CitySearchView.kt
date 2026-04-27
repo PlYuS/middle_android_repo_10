@@ -29,6 +29,13 @@ fun CitySearchView(
 ) {
     var searchText by remember { mutableStateOf("") }
 
+    fun search() {
+        if (searchText.isBlank()) return
+
+        onSearchClick(searchText)
+        searchText = ""
+    }
+
     OutlinedTextField(
         modifier = modifier,
         value = searchText,
@@ -40,11 +47,9 @@ fun CitySearchView(
             Text(stringResource(R.string.search_placeholder))
         },
         leadingIcon = {
-            IconButton(
-                onClick = {
-                    onCurrentLocationClick()
-                }
-            ) {
+            IconButton(onClick = {
+                onCurrentLocationClick()
+            }) {
                 Icon(
                     imageVector = Icons.Default.MyLocation,
                     contentDescription = stringResource(R.string.current_location),
@@ -53,8 +58,7 @@ fun CitySearchView(
         },
         trailingIcon = {
             IconButton(onClick = {
-                onSearchClick(searchText)
-                searchText = ""
+                search()
             }) {
                 Icon(
                     imageVector = Icons.Default.Search,
@@ -64,8 +68,7 @@ fun CitySearchView(
         },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = {
-            onSearchClick(searchText)
-            searchText = ""
+            search()
         })
     )
 }

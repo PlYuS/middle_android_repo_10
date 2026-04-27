@@ -5,7 +5,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import ru.yandex.buggyweatherapp.ui.state.LocalSnackbarHostState
-import ru.yandex.buggyweatherapp.utils.UiMessage
+import ru.yandex.buggyweatherapp.ui.utils.UiMessage
 
 @Composable
 fun MessageView(

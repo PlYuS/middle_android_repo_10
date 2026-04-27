@@ -1,4 +1,4 @@
-package ru.yandex.buggyweatherapp.viewmodel
+package ru.yandex.buggyweatherapp.ui.viewmodel
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
@@ -16,7 +16,7 @@ import ru.yandex.buggyweatherapp.data.model.Location
 import ru.yandex.buggyweatherapp.domain.repository.LocationRepository
 import ru.yandex.buggyweatherapp.domain.repository.WeatherRepository
 import ru.yandex.buggyweatherapp.ui.state.WeatherUiState
-import ru.yandex.buggyweatherapp.utils.UiMessage
+import ru.yandex.buggyweatherapp.ui.utils.UiMessage
 import javax.inject.Inject
 
 @HiltViewModel

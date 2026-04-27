@@ -26,7 +26,7 @@ import ru.yandex.buggyweatherapp.ui.screens.WeatherScreenRoot
 import ru.yandex.buggyweatherapp.ui.state.LocalSnackbarHostState
 import ru.yandex.buggyweatherapp.ui.theme.BuggyWeatherAppTheme
 import ru.yandex.buggyweatherapp.ui.theme.Size
-import ru.yandex.buggyweatherapp.viewmodel.WeatherViewModel
+import ru.yandex.buggyweatherapp.ui.viewmodel.WeatherViewModel
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {

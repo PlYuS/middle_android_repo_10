@@ -1,7 +1,7 @@
 package ru.yandex.buggyweatherapp.ui.state
 
 import ru.yandex.buggyweatherapp.ui.model.WeatherData
-import ru.yandex.buggyweatherapp.utils.UiMessage
+import ru.yandex.buggyweatherapp.ui.utils.UiMessage
 
 sealed interface WeatherUiState {
     object Loading : WeatherUiState
