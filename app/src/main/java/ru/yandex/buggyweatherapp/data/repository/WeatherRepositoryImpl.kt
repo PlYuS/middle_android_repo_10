@@ -1,14 +1,9 @@
 package ru.yandex.buggyweatherapp.data.repository
 
 import android.util.Log
-import com.google.gson.JsonObject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Response
 import ru.yandex.buggyweatherapp.data.model.Location
-import ru.yandex.buggyweatherapp.data.model.WeatherApiModel
 import ru.yandex.buggyweatherapp.domain.network.NetworkDataSource
 import ru.yandex.buggyweatherapp.domain.repository.WeatherRepository
 import ru.yandex.buggyweatherapp.ui.model.WeatherData
