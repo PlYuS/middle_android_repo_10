@@ -1,9 +1,14 @@
 package ru.yandex.buggyweatherapp.ui.model
 
+import ru.yandex.buggyweatherapp.domain.usecase.GetDateTimeStringFromTimestampUseCase
+import ru.yandex.buggyweatherapp.domain.usecase.GetIconUrlFromCodeUseCase
+import ru.yandex.buggyweatherapp.domain.usecase.GetTimeStringFromTimestampUseCase
+
 data class WeatherData(
     val id: Long,
     val cityName: String,
-    val country: String,
+    val latitude: Double,
+    val longitude: Double,
     val temperature: Double,
     val feelsLike: Double,
     val minTemp: Double,
@@ -11,17 +16,30 @@ data class WeatherData(
     val humidity: Int,
     val pressure: Int,
     val windSpeed: Double,
-    val windDirection: Int,
     val description: String,
     val icon: String,
-    val cloudiness: Int,
-    val sunriseTime: Long,
-    val sunsetTime: Long,
-    val timezone: Int,
+    val sunriseTimestamp: Long,
+    val sunsetTimestamp: Long,
     val timestamp: Long,
-    val rain: Double? = null,
-    val snow: Double? = null,
 
     var isFavorite: Boolean = false,
     var isSelected: Boolean = false
-)
+) {
+    val iconUrl: String
+        get() = getIconUrlFromCodeUseCase(icon)
+
+    val weatherTime: String
+        get() = getDateTimeStringFromTimestampUseCase(timestamp)
+
+    val sunriseTime: String
+        get() = getTimeStringFromTimestampUseCase(sunriseTimestamp)
+
+    val sunsetTime: String
+        get() = getTimeStringFromTimestampUseCase(sunsetTimestamp)
+
+    companion object {
+        private val getIconUrlFromCodeUseCase = GetIconUrlFromCodeUseCase()
+        private val getDateTimeStringFromTimestampUseCase = GetDateTimeStringFromTimestampUseCase()
+        private val getTimeStringFromTimestampUseCase = GetTimeStringFromTimestampUseCase()
+    }
+}

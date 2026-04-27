@@ -10,7 +10,8 @@ class WeatherDataMapper @Inject constructor() {
         return WeatherData(
             id = data.id,
             cityName = data.cityName ?: "",
-            country = data.systemData?.country ?: "",
+            latitude = data.coordinates?.latitude ?: 0.0,
+            longitude = data.coordinates?.longitude ?: 0.0,
             temperature = data.main.temperature ?: 0.0,
             feelsLike = data.main.feelsLike ?: 0.0,
             minTemp = data.main.minTemp ?: 0.0,
@@ -18,16 +19,11 @@ class WeatherDataMapper @Inject constructor() {
             humidity = data.main.humidity ?: 0,
             pressure = data.main.pressure ?: 0,
             windSpeed = data.wind?.speed ?: 0.0,
-            windDirection = data.wind?.direction ?: 0,
             description = data.weatherData?.firstOrNull()?.description ?: "",
             icon = data.weatherData?.firstOrNull()?.icon ?: "",
-            cloudiness = data.clouds?.all ?: 0,
-            sunriseTime = data.systemData?.sunriseTime ?: 0L,
-            sunsetTime = data.systemData?.sunsetTime ?: 0L,
-            timezone = data.timezone ?: 0,
+            sunriseTimestamp = data.systemData?.sunriseTime ?: 0L,
+            sunsetTimestamp = data.systemData?.sunsetTime ?: 0L,
             timestamp = data.timestamp ?: (System.currentTimeMillis() / 1000),
-            rain = data.rain?.value ?: 0.0,
-            snow = data.snow?.value ?: 0.0,
         )
     }
 }
