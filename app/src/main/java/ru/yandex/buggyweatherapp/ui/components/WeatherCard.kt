@@ -1,6 +1,7 @@
 package ru.yandex.buggyweatherapp.ui.components
 
-import android.widget.ImageView
+import android.content.res.Configuration
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,143 +10,162 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
-import ru.yandex.buggyweatherapp.model.WeatherData
-import ru.yandex.buggyweatherapp.utils.ImageLoader
-import ru.yandex.buggyweatherapp.utils.WeatherIconMapper
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
+import ru.yandex.buggyweatherapp.R
+import ru.yandex.buggyweatherapp.ui.model.WeatherData
+import ru.yandex.buggyweatherapp.ui.preview.WeatherDataDummy
+import ru.yandex.buggyweatherapp.ui.theme.BuggyWeatherAppTheme
+import ru.yandex.buggyweatherapp.ui.theme.Size
 
 @Composable
-fun DetailedWeatherCard(weather: WeatherData) {
-    val context = LocalContext.current
-    
-    
-    val imageView = remember { ImageView(context) }
-    
+fun WeatherCard(
+    modifier: Modifier = Modifier,
+    weatherData: WeatherData,
+    cityName: String?,
+) {
+    val feelsLikeValue = stringResource(R.string.feels_like_value, weatherData.feelsLike.toInt())
+    val minMaxTempValue = stringResource(
+        R.string.min_max_temp_value,
+        weatherData.minTemp.toInt(),
+        weatherData.maxTemp.toInt()
+    )
+    val humidityValue = stringResource(R.string.humidity_value, weatherData.humidity)
+    val pressureValue = stringResource(R.string.pressure_value, weatherData.pressure)
+    val windValue = stringResource(R.string.wind_value, weatherData.windSpeed)
+    val sunriseValue = stringResource(R.string.sunrise_value, weatherData.sunriseTime)
+    val sunsetValue = stringResource(R.string.sunset_value, weatherData.sunsetTime)
+
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .padding(16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            .padding(Size.SpaceNormal),
+        elevation = CardDefaults.cardElevation(defaultElevation = Size.CardElevation)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(Size.SpaceNormal),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = weather.cityName,
-                    style = MaterialTheme.typography.headlineMedium
-                )
-                
-                IconButton(onClick = { /* No-op, should use ViewModel */ }) {
-                    Icon(
-                        imageVector = if (weather.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                        contentDescription = "Favorite"
-                    )
-                }
-            }
-            
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(vertical = 8.dp)
-            ) {
-                
-                AndroidView(
-                    factory = { imageView },
-                    modifier = Modifier.size(50.dp)
-                ) {
-                    
-                    val iconUrl = "https://openweathermap.org/img/wn/${weather.icon}@2x.png"
-                    ImageLoader.loadInto(iconUrl, it)
-                }
-                
-                
-                Text(
-                    text = weather.temperature.toString() + "°C",
-                    style = MaterialTheme.typography.headlineLarge
-                )
-            }
-            
             Text(
-                text = weather.description.replaceFirstChar { it.uppercase() },
-                style = MaterialTheme.typography.bodyLarge
+                text = cityName ?: weatherData.cityName,
+                style = MaterialTheme.typography.headlineMedium,
             )
-            
-            Spacer(modifier = Modifier.height(16.dp))
-            
-            
-            LazyColumn {
-                item {
-                    WeatherDataRow("Feels like", weather.feelsLike.toString() + "°C")
-                }
-                item {
-                    WeatherDataRow("Min/Max", "${weather.minTemp}°C / ${weather.maxTemp}°C")
-                }
-                item {
-                    WeatherDataRow("Humidity", weather.humidity.toString() + "%")
-                }
-                item {
-                    WeatherDataRow("Pressure", weather.pressure.toString() + " hPa")
-                }
-                item {
-                    WeatherDataRow("Wind", weather.windSpeed.toString() + " m/s")
-                }
-                item {
-                    WeatherDataRow("Sunrise", WeatherIconMapper.formatTimestamp(weather.sunriseTime))
-                }
-                item {
-                    WeatherDataRow("Sunset", WeatherIconMapper.formatTimestamp(weather.sunsetTime))
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = Size.SpaceSmall),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    modifier = Modifier.weight(1f),
+                    text = weatherData.weatherTime,
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                AsyncImageWithPlaceholder(
+                    modifier = Modifier.size(Size.WeatherIcon),
+                    model = weatherData.iconUrl,
+                    contentDescription = weatherData.description,
+                    contentScale = ContentScale.Fit,
+                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+                )
+
+                Text(
+                    modifier = Modifier.padding(start = Size.SpaceTiny),
+                    text = stringResource(R.string.temperature, weatherData.temperature.toInt()),
+                    style = MaterialTheme.typography.headlineLarge,
+                )
+            }
+
+            Text(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(
+                    R.string.description,
+                    weatherData.description.replaceFirstChar { it.uppercase() }
+                ),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold,
+            )
+
+            Spacer(modifier = Modifier.height(Size.SpaceNormal))
+
+            Column(
+                verticalArrangement = Arrangement.spacedBy(Size.SpaceSmall)
+            ) {
+                val items = listOf(
+                    R.string.feels_like_label to feelsLikeValue,
+                    R.string.min_max_temp_label to minMaxTempValue,
+                    R.string.humidity_label to humidityValue,
+                    R.string.pressure_label to pressureValue,
+                    R.string.wind_label to windValue,
+                    R.string.sunrise_label to sunriseValue,
+                    R.string.sunset_label to sunsetValue,
+                )
+
+                items.forEach { (label, value) ->
+                    WeatherDataRow(label, value)
                 }
             }
-        }
-    }
-    
-    
-    DisposableEffect(weather.icon) {
-        val iconUrl = "https://openweathermap.org/img/wn/${weather.icon}@2x.png"
-        
-        
-        val bitmap = ImageLoader.loadImageSync(iconUrl)
-        imageView.setImageBitmap(bitmap)
-        
-        onDispose {
-            
         }
     }
 }
 
 @Composable
-private fun WeatherDataRow(label: String, value: String) {
+private fun WeatherDataRow(
+    @StringRes labelId: Int,
+    value: String,
+) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(text = label, style = MaterialTheme.typography.bodyMedium)
-        Text(text = value, style = MaterialTheme.typography.bodyMedium)
+        Text(
+            text = stringResource(labelId),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+}
+
+@Preview(
+    name = "Dark Mode",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL,
+    backgroundColor = 0xFF000000
+)
+@Preview(
+    name = "Light Mode",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_NO or Configuration.UI_MODE_TYPE_NORMAL
+)
+@Composable
+private fun WeatherCardPreview(
+    @PreviewParameter(WeatherDataDummy::class)
+    weatherData: WeatherData
+) {
+    BuggyWeatherAppTheme {
+        WeatherCard(
+            modifier = Modifier
+                .padding(Size.SpaceNormal),
+            weatherData = weatherData,
+            cityName = "Санкт-Петербург",
+        )
     }
 }
