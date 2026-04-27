@@ -77,6 +77,7 @@ data class SystemDataApiModel(
     val sunriseTime: Long? = null,
     @SerialName("sunset")
     val sunsetTime: Long? = null,
+    val type: Int? = null,
 )
 
 @Serializable

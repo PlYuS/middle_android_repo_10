@@ -37,9 +37,12 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideNetworkDataSource(): NetworkDataSource = NetworkDataSourceImpl(
-        provideNetworkJson(),
-        provideOkHttpClient(),
+    fun provideNetworkDataSource(
+        networkJson: Json,
+        callFactory: Call.Factory,
+    ): NetworkDataSource = NetworkDataSourceImpl(
+        networkJson,
+        callFactory,
     )
 
 }

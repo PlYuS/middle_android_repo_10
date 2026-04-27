@@ -153,8 +153,8 @@ class LocationRepositoryImpl @Inject constructor(
 
     companion object {
         private const val TAG = "LocationRepository"
-        private const val LOCATION_UPDATE_INTERVAL = 10000L
-        private const val LOCATION_UPDATE_INTERVAL_MIN = 5000L
+        private const val LOCATION_UPDATE_INTERVAL = 10_000L
+        private const val LOCATION_UPDATE_INTERVAL_MIN = 5_000L
     }
 
 }
